@@ -4,19 +4,9 @@ I deployed my Inventory API (Flask + PostgreSQL) and Nginx on Minikube, then add
 
 ## Architecture
 
-```text
-+--------------------------- Minikube ---------------------------+
-|  [Flask API (Probes + HPA)] ----> [PostgreSQL 16 (init.sql)]   |
-|  [Nginx (/nginx_status)]                                       |
-+-------------+--------------------------------------------------+
-              |
-              v (port-forward :8080)
-[Nginx Exporter :9113] --+
-[Node Exporter  :9100] --+--> [Prometheus :9090] --> [Grafana :3000]
-[cAdvisor       :8082] --+                                 |
-                                                           v
-[Uptime Kuma    :3001] ----------------------------> [Webhook Alerts]
-```
+- App (Minikube): Flask API (Probes + HPA) -> PostgreSQL 16 (`init.sql`) + Nginx (`/nginx_status`)
+- Metrics: Nginx Exporter (:9113 via `port-forward :8080`) + Node Exporter (:9100) + cAdvisor (:8082) -> Prometheus (:9090)
+- Dashboards & Alerts: Prometheus (:9090) -> Grafana (:3000) and Uptime Kuma (:3001) -> Webhook Alerts
 
 ## What's Inside
 
