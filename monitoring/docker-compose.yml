@@ -6,24 +6,32 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
 
   node-exporter:
     image: prom/node-exporter:latest
     container_name: project4-node-exporter
     ports:
       - "9100:9100"
+    networks:
+      - monitoring
 
   grafana:
     image: grafana/grafana:latest
     container_name: project4-grafana
     ports:
       - "3000:3000"
+    networks:
+      - monitoring
 
   uptime-kuma:
     image: louislam/uptime-kuma:latest
     container_name: project4-uptime-kuma
     ports:
       - "3001:3001"
+    networks:
+      - monitoring
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
@@ -36,3 +44,21 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     privileged: true
+    networks:
+      - monitoring
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    container_name: project4-nginx-exporter
+    command: 
+      - "--nginx.scrape-uri=http://host.docker.internal:8080/nginx_status"
+    ports:
+      - "9113:9113"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    name: project4-monitoring
