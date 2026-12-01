@@ -4,21 +4,18 @@ I deployed my Inventory API (Flask + PostgreSQL) and Nginx on Minikube, then add
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph K8s["Kubernetes (Minikube)"]
-    API["Flask API\n(Probes + HPA)"] --> DB["PostgreSQL 16\n(init.sql ConfigMap)"]
-    NGX["Nginx\n(/nginx_status)"]
-  end
-
-  NGX -->|"port-forward :8080"| NE["Nginx Exporter :9113"]
-  HOST["Host / Containers"] --> NODE["Node Exporter :9100"]
-  HOST --> CAD["cAdvisor :8082"]
-
-  NE & NODE & CAD --> PROM["Prometheus :9090"]
-  PROM --> GRAF["Grafana :3000\n(Dashboards + Alerts)"]
-  API -->|"Health Check"| KUMA["Uptime Kuma :3001"]
-  GRAF & KUMA -->|"Webhook"| ALERT["Webhook Alerts"]
+```text
++--------------------------- Minikube ---------------------------+
+|  [Flask API (Probes + HPA)] ----> [PostgreSQL 16 (init.sql)]   |
+|  [Nginx (/nginx_status)]                                       |
++-------------+--------------------------------------------------+
+              |
+              v (port-forward :8080)
+[Nginx Exporter :9113] --+
+[Node Exporter  :9100] --+--> [Prometheus :9090] --> [Grafana :3000]
+[cAdvisor       :8082] --+                                 |
+                                                           v
+[Uptime Kuma    :3001] ----------------------------> [Webhook Alerts]
 ```
 
 ## What's Inside
