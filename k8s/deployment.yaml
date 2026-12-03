@@ -24,7 +24,7 @@ spec:
             - name: POSTGRES_PASSWORD
               value: inventorypass
             - name: DB_HOST
-              value: inventory-db
+              value: db
           ports:
             - containerPort: 5000
           resources:
